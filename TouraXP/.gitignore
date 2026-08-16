@@ -1,0 +1,15 @@
+# Build artifacts
+*.o
+*.bin
+*.iso
+isodir/
+
+# Editor files
+*.swp
+*~
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

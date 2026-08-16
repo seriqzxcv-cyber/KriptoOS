@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XP Web OS Simulation</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Tahoma', sans-serif;
+            background: url('https://wallpapercave.com/wp/wp2637450.jpg') no-repeat center center fixed;
+            background-size: cover;
+            user-select: none;
+            height: 100vh;
+        }
+
+        /* Desktop Icons */
+        .desktop-icon {
+            width: 70px;
+            text-align: center;
+            color: white;
+            text-shadow: 1px 1px 2px black;
+            position: absolute;
+            cursor: pointer;
+            padding: 5px;
+            border: 1px solid transparent;
+        }
+        .desktop-icon:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 3px;
+        }
+        .desktop-icon img {
+            width: 32px;
+            height: 32px;
+            margin-bottom: 5px;
+        }
+
+        /* Taskbar */
+        .taskbar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30px;
+            background: linear-gradient(to bottom, #245edb 0%, #3f8cf3 9%, #245edb 18%, #245edb 92%, #1941a5 100%);
+            border-top: 1px solid #5c8ce6;
+            display: flex;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .start-button {
+            width: 100px;
+            height: 30px;
+            background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Windows_logo_and_wordmark_-_2001-2006.svg/120px-Windows_logo_and_wordmark_-_2001-2006.svg.png') no-repeat 10px center;
+            background-size: 18px;
+            background-color: #3c8e28; /* Fallback */
+            background-image: linear-gradient(to bottom, #3f9e3f 0%, #2a6e2a 100%);
+            border-radius: 0 10px 10px 0;
+            color: white;
+            font-weight: bold;
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            cursor: pointer;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.5);
+            text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+        }
+        
+        .start-button:hover {
+            filter: brightness(1.1);
+        }
+
+        .taskbar-divider {
+            width: 2px;
+            height: 20px;
+            background: rgba(0,0,0,0.2);
+            margin: 0 10px;
+            border-right: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .clock {
+            margin-left: auto;
+            margin-right: 15px;
+            color: white;
+            font-size: 12px;
+            text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+            background: rgba(0,0,0,0.1);
+            padding: 4px 10px;
+            border-radius: 3px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Start Menu */
+        .start-menu {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            width: 250px;
+            background: white;
+            border-radius: 5px 5px 0 0;
+            box-shadow: 2px -2px 10px rgba(0,0,0,0.5);
+            display: none;
+            z-index: 1001;
+            overflow: hidden;
+        }
+        .start-menu.active {
+            display: block;
+        }
+        .start-header {
+            background: linear-gradient(to bottom, #245edb, #1941a5);
+            padding: 10px;
+            color: white;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        .start-user-img {
+            width: 40px;
+            height: 40px;
+            background: orange;
+            border-radius: 3px;
+            border: 2px solid white;
+            margin-right: 10px;
+        }
+        .start-body {
+            display: flex;
+            height: 300px;
+        }
+        .start-left {
+            width: 60%;
+            background: white;
+            padding: 5px;
+        }
+        .start-right {
+            width: 40%;
+            background: #d3e5fa;
+            border-left: 1px solid #aebcd6;
+            padding: 5px;
+        }
+        .menu-item {
+            padding: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+            color: #333;
+        }
+        .menu-item:hover {
+            background-color: #316ac5;
+            color: white;
+        }
+        .menu-icon {
+            width: 20px;
+            margin-right: 8px;
+        }
+        .start-footer {
+            background: linear-gradient(to bottom, #245edb, #1941a5);
+            padding: 8px;
+            text-align: right;
+        }
+        .logout-btn {
+            background: #d7432e;
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        /* Window */
+        .window {
+            position: absolute;
+            top: 50px;
+            left: 50px;
+            width: 400px;
+            background: #ece9d8;
+            border: 1px solid #0055ea;
+            border-radius: 5px 5px 0 0;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+        .title-bar {
+            background: linear-gradient(to bottom, #0058ee 0%, #3f9ef8 4%, #0054e3 7%, #0054e3 100%);
+            padding: 5px 10px;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 4px 4px 0 0;
+            cursor: default;
+        }
+        .window-controls {
+            display: flex;
+            gap: 5px;
+        }
+        .control-btn {
+            width: 20px;
+            height: 20px;
+            border: 1px solid white;
+            border-radius: 3px;
+            background: linear-gradient(to bottom, #fff, #ccc);
+            color: black;
+            font-size: 12px;
+            line-height: 18px;
+            text-align: center;
+            cursor: pointer;
+            text-shadow: none;
+            font-weight: normal;
+        }
+        .close-btn {
+            background: linear-gradient(to bottom, #e07a63, #d43f2a);
+            color: white;
+            border-color: #600;
+        }
+        .window-body {
+            padding: 10px;
+            background: white;
+            border: 1px solid #999;
+            margin: 3px;
+            height: 200px;
+            overflow: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Desktop Icons -->
+    <div class="desktop-icon" style="top: 20px; left: 20px;" ondblclick="openWindow()">
+        <img src="https://iconarchive.com/download/i120778/microsoft/fluentui-system-icons-Regular/Microsoft-Computer.ico" alt="My Computer">
+        <div>Мой компьютер</div>
+    </div>
+    <div class="desktop-icon" style="top: 120px; left: 20px;">
+        <img src="https://iconarchive.com/download/i120790/microsoft/fluentui-system-icons-Regular/Microsoft-Folder.ico" alt="Documents">
+        <div>Мои документы</div>
+    </div>
+    <div class="desktop-icon" style="top: 220px; left: 20px;">
+        <img src="https://iconarchive.com/download/i120802/microsoft/fluentui-system-icons-Regular/Microsoft-Globe.ico" alt="Internet">
+        <div>Интернет</div>
+    </div>
+
+    <!-- Window Example -->
+    <div class="window" id="myWindow">
+        <div class="title-bar" id="dragHeader">
+            <span>Мой компьютер</span>
+            <div class="window-controls">
+                <div class="control-btn">_</div>
+                <div class="control-btn">□</div>
+                <div class="control-btn close-btn" onclick="closeWindow()">X</div>
+            </div>
+        </div>
+        <div class="window-body">
+            <p>Добро пожаловать в симуляцию XP!</p>
+            <p>Здесь могло бы быть ядро Linux, но пока только HTML/CSS/JS.</p>
+            <hr>
+            <ul>
+                <li>Локальный диск (C:)</li>
+                <li>Панель управления</li>
+                <li>Установленные программы</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Start Menu -->
+    <div class="start-menu" id="startMenu">
+        <div class="start-header">
+            <div class="start-user-img"></div>
+            <span>Admin</span>
+        </div>
+        <div class="start-body">
+            <div class="start-left">
+                <div class="menu-item"><b>Интернет</b></div>
+                <div class="menu-item"><b>Почта</b></div>
+                <div style="height:1px; background:#ccc; margin:5px 0;"></div>
+                <div class="menu-item">Блокнот</div>
+                <div class="menu-item">Калькулятор</div>
+                <div class="menu-item">Paint</div>
+            </div>
+            <div class="start-right">
+                <div class="menu-item">Мои документы</div>
+                <div class="menu-item">Мои рисунки</div>
+                <div class="menu-item">Моя музыка</div>
+                <div class="menu-item">Мой компьютер</div>
+                <div class="menu-item">Панель управления</div>
+            </div>
+        </div>
+        <div class="start-footer">
+            <button class="logout-btn">Завершение работы</button>
+        </div>
+    </div>
+
+    <!-- Taskbar -->
+    <div class="taskbar">
+        <div class="start-button" onclick="toggleStartMenu()">пуск</div>
+        <div class="taskbar-divider"></div>
+        <div style="color:white; font-size:12px; margin-left:10px; text-shadow:1px 1px 1px black;">Мой компьютер</div>
+        <div class="clock" id="clock">12:00</div>
+    </div>
+
+    <script>
+        // Clock Functionality
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('clock').textContent = `${hours}:${minutes}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Start Menu Toggle
+        function toggleStartMenu() {
+            const menu = document.getElementById('startMenu');
+            menu.classList.toggle('active');
+        }
+
+        // Close start menu when clicking elsewhere
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('startMenu');
+            const startBtn = document.querySelector('.start-button');
+            if (!menu.contains(event.target) && !startBtn.contains(event.target)) {
+                menu.classList.remove('active');
+            }
+        });
+
+        // Window Dragging Logic
+        const windowEl = document.getElementById('myWindow');
+        const headerEl = document.getElementById('dragHeader');
+        
+        let isDragging = false;
+        let offsetX, offsetY;
+
+        headerEl.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            offsetX = e.clientX - windowEl.offsetLeft;
+            offsetY = e.clientY - windowEl.offsetTop;
+            // Bring to front
+            windowEl.style.zIndex = 100;
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                windowEl.style.left = `${e.clientX - offsetX}px`;
+                windowEl.style.top = `${e.clientY - offsetY}px`;
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+
+        // Window Controls
+        function closeWindow() {
+            windowEl.style.display = 'none';
+        }
+
+        function openWindow() {
+            windowEl.style.display = 'flex';
+            windowEl.style.zIndex = 100;
+        }
+    </script>
+</body>
+</html>
